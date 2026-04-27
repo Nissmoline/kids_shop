@@ -33,3 +33,5 @@ Thumbs.db
 !public/**/*.jpeg
 !public/**/*.webp
 !public/**/*.gif
+
+.vercel

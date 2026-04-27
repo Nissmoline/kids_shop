@@ -4,6 +4,10 @@ function cleanEnvValue(value: unknown) {
   return typeof value === "string" ? value.trim().replace(/^['"]|['"]$/g, "") : "";
 }
 
+function firstEnvValue(...values: unknown[]) {
+  return values.map(cleanEnvValue).find(Boolean) ?? "";
+}
+
 function normalizeSupabaseUrl(value: string) {
   return value.replace(/\/rest\/v1\/?$/, "").replace(/\/$/, "");
 }
@@ -45,14 +49,22 @@ function isSafeBrowserKey(value: string) {
   return value.startsWith("sb_publishable_") || payload?.role === "anon";
 }
 
-const supabaseUrl = normalizeSupabaseUrl(cleanEnvValue(import.meta.env.VITE_SUPABASE_URL));
-const supabaseAnonKey = cleanEnvValue(import.meta.env.VITE_SUPABASE_ANON_KEY);
+const supabaseUrl = normalizeSupabaseUrl(
+  firstEnvValue(import.meta.env.VITE_SUPABASE_URL, import.meta.env.NEXT_PUBLIC_SUPABASE_URL),
+);
+
+const supabaseAnonKey = firstEnvValue(
+  import.meta.env.VITE_SUPABASE_ANON_KEY,
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+);
 
 export const supabaseConfigError =
   !supabaseUrl || !supabaseAnonKey
     ? "Supabase не подключен."
     : !isAllowedSupabaseUrl(supabaseUrl)
-      ? "Некорректный VITE_SUPABASE_URL."
+      ? "Некорректный Supabase URL."
       : !isSafeBrowserKey(supabaseAnonKey)
         ? "В браузер нельзя передавать service_role/sb_secret ключ."
         : null;
